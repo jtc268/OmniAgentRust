@@ -1,94 +1,190 @@
 # Omnigent RS
 
-Omnigent RS is a Rust-first rewrite of the public Omnigent agent orchestration
-surface. It keeps the familiar `omnigent` and `omni` command names, a local
-HTTP API, session state, agent YAML parsing, policy checks, host/filesystem
-resources, terminal execution, and a small browser UI served directly from
-Rust.
+Omnigent RS is a Rust-first agent orchestration server and CLI inspired by
+the public Omnigent project. It keeps the familiar `omnigent` and `omni`
+command names, serves a local browser UI, stores sessions locally, loads
+agent bundles from YAML, exposes Omnigent-style REST routes, and runs without
+Python, Node, or a frontend build step.
 
-This repository does not vendor the original Python backend or React web app.
-The implementation is Rust code plus data/docs examples.
+The goal is simple: clone it, run one command, open the UI, and start testing
+agent sessions.
 
-## What Works
-
-- `omnigent` and `omni` binaries
-- `omnigent server start|serve|status|stop`
-- `omnigent run [agent-or-path] -p "message"`
-- native wrapper commands: `omnigent claude`, `omnigent codex`, `omnigent pi`
-- local session store in `~/.omnigent-rs/state.json`
-- YAML agent bundle loading with recursive `agents/*/config.yaml` discovery
-- Axum server on `http://127.0.0.1:6767`
-- REST routes for sessions, comments, events, policies, hosts, runners,
-  filesystem resources, shell execution, files, terminals, forks, and streams
-- policy evaluator with a built-in destructive-command deny rule
-- no Node, Python, or frontend build step
-
-## Quick Start
+## Fastest Start
 
 ```bash
-cargo build
-cargo run --bin omnigent -- server start
-cargo run --bin omnigent -- run examples/debby -p "Compare two launch plans"
+git clone https://github.com/jtc268/OmniAgentRust.git
+cd OmniAgentRust
+make run
 ```
 
-Open the UI:
+Open:
 
 ```text
 http://127.0.0.1:6767
 ```
 
-Run the server in the foreground:
+Create a session from another terminal:
+
+```bash
+make demo
+```
+
+Run the full local QA pass:
+
+```bash
+make qa
+```
+
+## Install Locally
+
+```bash
+./scripts/install.sh
+```
+
+By default this installs `omnigent` and `omni` into `~/.local/bin`.
+
+Use a custom install directory:
+
+```bash
+PREFIX=/usr/local/bin ./scripts/install.sh
+```
+
+Then run:
+
+```bash
+omnigent server start --foreground
+omni run examples/debby -p "Compare two launch plans"
+```
+
+## Run With Cargo
 
 ```bash
 cargo run --bin omnigent -- server start --foreground
+cargo run --bin omnigent -- run examples/debby -p "Compare two launch plans"
+cargo run --bin omni -- server status
 ```
 
-Run a native harness command without creating a session:
+## Run With Docker
 
 ```bash
-cargo run --bin omnigent -- codex --no-session -- --version
+docker compose up --build
 ```
 
-## Agent Bundles
+Open `http://127.0.0.1:6767`.
 
-Agent bundles are directories with a `config.yaml`:
+## What Is Implemented
 
-```yaml
-spec_version: 1
-name: reviewer
-executor:
-  type: omnigent
-  config:
-    harness: codex
-prompt: |
-  Review the task and return concrete findings.
-tools:
-  agents: []
+| Area | Status |
+| --- | --- |
+| `omnigent` and `omni` binaries | Working |
+| Local Axum server | Working |
+| Browser UI served by Rust | Working |
+| Partitioned JSON/JSONL session store | Working |
+| Agent YAML bundle parsing | Working |
+| Recursive sub-agent discovery | Working |
+| Sessions, comments, events | Working |
+| SSE session stream | Working |
+| Policies and policy evaluation | Working |
+| Built-in destructive-command deny rule | Working |
+| Host and filesystem APIs | Working |
+| Shell execution API | Working |
+| File upload and terminal records | Working |
+| Claude/Codex/Pi wrapper commands | Working when those CLIs are installed |
+| Managed cloud sandboxes | Stubbed |
+| Full upstream desktop app parity | Not implemented |
+
+See [docs/parity.md](docs/parity.md) for the honest feature matrix.
+
+## Common Commands
+
+```bash
+omnigent server start --foreground
+omnigent server start
+omnigent server status
+omnigent server stop
+omnigent run examples/debby -p "Think through pricing"
+omnigent codex --no-session -- --version
+omnigent config list
+omnigent setup
 ```
 
-Sub-agents live in `agents/<name>/config.yaml` and are discovered recursively.
+Short alias:
 
-## API
+```bash
+omni run examples/polly -p "Plan the release checklist"
+```
 
-The Rust server exposes the main Omnigent-style route families:
+## Project Layout
 
-- `GET /health`
-- `GET /api/version`
-- `GET /v1/agents`
-- `GET /v1/hosts`
-- `GET|POST /v1/sessions`
-- `GET|POST /v1/sessions/{session_id}/comments`
-- `POST /v1/sessions/{session_id}/comments/send`
-- `GET /v1/sessions/{session_id}/stream`
-- `GET|POST /v1/policies`
-- `POST /v1/sessions/{session_id}/resources/environments/workspace/shell`
-- `GET|PUT|PATCH|DELETE /v1/sessions/{session_id}/resources/environments/workspace/filesystem/{path}`
+```text
+src/
+  agent.rs      YAML agent bundle loading
+  cli.rs        command-line interface
+  server.rs     Axum HTTP routes
+  store.rs      durable partitioned state
+  policy.rs     policy evaluation
+  fs_api.rs     workspace filesystem API
+  harness.rs    local shell and native CLI wrappers
+  web.rs        built-in HTML UI
+examples/
+  debby/        two-agent brainstorming example
+  polly/        coding-orchestrator example
+docs/           operator and developer docs
+scripts/        install and smoke-test helpers
+```
 
-The implementation favors compatible JSON shapes and practical local behavior
-over a line-for-line port of the original internals.
+## Docs
+
+- [Quickstart](docs/quickstart.md)
+- [CLI Reference](docs/cli.md)
+- [API Guide](docs/api.md)
+- [Agent Bundles](docs/agents.md)
+- [Architecture](docs/architecture.md)
+- [Performance](docs/performance.md)
+- [QA Checklist](docs/qa.md)
+- [Parity Matrix](docs/parity.md)
+- [Troubleshooting](docs/troubleshooting.md)
+
+## API Example
+
+```bash
+curl -sS http://127.0.0.1:6767/health
+
+curl -sS -X POST http://127.0.0.1:6767/v1/sessions \
+  -H 'content-type: application/json' \
+  -d '{"title":"demo","agent_id":"local","agent_name":"local","harness":"local","prompt":"hello"}'
+```
+
+## QA Status
+
+The repository includes a local smoke script and a GitHub Actions workflow
+template at `ci/github-actions.yml`.
+
+```bash
+make qa
+./scripts/smoke.sh
+make bench
+```
+
+The smoke test starts a temporary server, creates a session, sends a message,
+checks SSE output, verifies the UI renders, and confirms the destructive shell
+policy blocks `git reset --hard origin/main`.
+
+## Performance Model
+
+The default store uses partitioned persistence under `~/.omnigent-rs/state/`.
+Hot writes update only the touched collection, for example:
+
+- `sessions.json` for session metadata
+- `comments/<session_id>.jsonl` for append-only chat comments
+- `events/<session_id>.jsonl` for append-only event streams
+- `policies.json`, `hosts.json`, `runners.json`, `terminals.json`, `files.json`
+
+That avoids rewriting the entire application state on every comment or event.
+See [docs/performance.md](docs/performance.md).
 
 ## Attribution
 
-This project was created as a Rust rewrite inspired by
-`omnigent-ai/omnigent`, which is licensed under Apache License 2.0. See
-`NOTICE` and `LICENSE`.
+This project is a Rust rewrite inspired by
+[`omnigent-ai/omnigent`](https://github.com/omnigent-ai/omnigent), which is
+licensed under Apache License 2.0. See `NOTICE` and `LICENSE`.

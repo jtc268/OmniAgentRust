@@ -440,7 +440,7 @@ async fn handle_host(args: HostArgs) -> Result<()> {
             } else {
                 println!(
                     "local host registered in {}",
-                    config::display_path(&config::store_path())
+                    config::display_path(&config::store_dir())
                 );
             }
             Ok(())

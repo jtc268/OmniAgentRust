@@ -61,6 +61,10 @@ pub fn store_path() -> PathBuf {
     home_dir().join("state.json")
 }
 
+pub fn store_dir() -> PathBuf {
+    home_dir().join("state")
+}
+
 pub fn daemon_path() -> PathBuf {
     home_dir().join("daemon.json")
 }

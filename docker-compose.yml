@@ -1,0 +1,13 @@
+services:
+  omnigent-rs:
+    build: .
+    ports:
+      - "6767:6767"
+    volumes:
+      - omnigent-rs-data:/data
+    environment:
+      OMNIGENT_HOME: /data
+
+volumes:
+  omnigent-rs-data:
+
