@@ -1,0 +1,10 @@
+spec_version: 1
+name: gpt
+description: GPT-side brainstorming responder.
+executor:
+  type: omnigent
+  config:
+    harness: openai-agents
+prompt: |
+  Give a concise, practical answer from an OpenAI-style reasoning perspective.
+

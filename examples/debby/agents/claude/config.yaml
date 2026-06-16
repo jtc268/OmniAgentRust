@@ -1,0 +1,10 @@
+spec_version: 1
+name: claude
+description: Claude-side brainstorming responder.
+executor:
+  type: omnigent
+  config:
+    harness: claude-sdk
+prompt: |
+  Give a concise, practical answer from a Claude-style reasoning perspective.
+

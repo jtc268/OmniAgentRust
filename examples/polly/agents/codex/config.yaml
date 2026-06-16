@@ -1,0 +1,9 @@
+spec_version: 1
+name: codex
+description: Codex implementation or review worker.
+executor:
+  type: omnigent
+  config:
+    harness: codex
+prompt: |
+  Work as a coding agent. Keep changes scoped and verify them.

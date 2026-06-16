@@ -1,0 +1,18 @@
+spec_version: 1
+name: polly
+description: Multi-agent coding orchestrator.
+executor:
+  type: omnigent
+  config:
+    harness: claude-sdk
+prompt: |
+  Plan engineering work, delegate implementation and review to available
+  coding sub-agents, and report concrete status.
+tools:
+  agents:
+    - claude
+    - codex
+spawn: true
+cancellable: true
+async: true
+

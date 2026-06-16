@@ -1,0 +1,9 @@
+Omnigent RS
+
+This project is a Rust rewrite inspired by the public Omnigent project:
+https://github.com/omnigent-ai/omnigent
+
+The upstream Omnigent project is licensed under Apache License 2.0. This
+repository preserves that license and attribution trail while replacing the
+implementation with Rust code.
+

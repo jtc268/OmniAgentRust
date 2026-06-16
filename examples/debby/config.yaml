@@ -1,0 +1,18 @@
+spec_version: 1
+name: debby
+description: Two-agent brainstorming coordinator.
+executor:
+  type: omnigent
+  config:
+    harness: claude-sdk
+prompt: |
+  Fan out substantive questions to both sub-agents, then summarize the useful
+  agreement and disagreement plainly.
+tools:
+  agents:
+    - claude
+    - gpt
+spawn: true
+cancellable: true
+async: true
+

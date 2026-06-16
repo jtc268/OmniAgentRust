@@ -1,0 +1,43 @@
+[package]
+name = "omnigent-rs"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "A Rust-first rewrite of Omnigent's agent orchestration server and CLI."
+repository = "https://github.com/jtc268/OmniAgentRust"
+readme = "README.md"
+
+[lib]
+name = "omnigent_rs"
+path = "src/lib.rs"
+
+[[bin]]
+name = "omnigent"
+path = "src/bin/omnigent.rs"
+
+[[bin]]
+name = "omni"
+path = "src/bin/omni.rs"
+
+[dependencies]
+anyhow = "1"
+async-stream = "0.3"
+axum = { version = "0.8", features = ["macros", "multipart"] }
+chrono = { version = "0.4", features = ["serde"] }
+clap = { version = "4.5", features = ["derive", "env"] }
+directories = "6"
+futures-util = "0.3"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml = "0.9"
+tokio = { version = "1", features = ["full"] }
+tower-http = { version = "0.6", features = ["cors", "trace"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+walkdir = "2"
+which = "8"
+
+[dev-dependencies]
+tempfile = "3"

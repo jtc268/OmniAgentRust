@@ -1,0 +1,10 @@
+spec_version: 1
+name: claude
+description: Claude implementation or review worker.
+executor:
+  type: omnigent
+  config:
+    harness: claude-sdk
+prompt: |
+  Work as a coding agent. Keep changes scoped and verify them.
+
